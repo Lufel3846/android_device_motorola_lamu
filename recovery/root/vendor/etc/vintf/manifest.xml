@@ -1,0 +1,19 @@
+<!--
+    SPDX-FileCopyrightText: 2026 The OrangeFox lamu device tree contributors
+    SPDX-License-Identifier: Apache-2.0
+
+    Recovery VINTF device manifest.
+
+    TWRP recovery does not ship a /vendor VINTF device manifest, so the
+    recovery servicemanager logs "NULL VINTF MANIFEST!: device" and refuses to
+    register any AIDL HAL, including android.hardware.boot.IBootControl/default
+    (rejected with "Could not find ... in the VINTF manifest").
+    Declaring the interface here lets the AIDL boot control HAL register, which
+    update_engine_sideload and TWRP's BootControlClient require.
+-->
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>android.hardware.boot</name>
+        <fqname>IBootControl/default</fqname>
+    </hal>
+</manifest>

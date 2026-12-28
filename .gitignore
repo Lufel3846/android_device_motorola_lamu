@@ -1,0 +1,9 @@
+out/
+stock/
+*.log
+*.zip
+*.img
+!prebuilt/dtb.img
+__pycache__/
+*.pyc
+lamu-device-diag-*/

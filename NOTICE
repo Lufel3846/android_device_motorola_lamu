@@ -1,0 +1,18 @@
+# Créditos e licenças
+
+Os arquivos próprios desta tree usam a licença Apache 2.0 (veja `LICENSE`),
+salvo indicação em contrário. Os componentes abaixo mantêm as suas licenças.
+
+- **LineageOS**, `android_device_motorola_lamu` e
+  `android_device_motorola_mt6768-common` (Apache-2.0): valores de hardware,
+  partições e referências de init, fstab e ueventd.
+- **LineageOS**, `android_hardware_mediatek` (Apache-2.0): `preloader_dm/` é uma
+  adaptação do `create_pl_dev`.
+- **OrangeFox Recovery** e **TWRP** (GPL-3.0-or-later): base do recovery e do
+  sistema de build.
+- **Chipone**, `prebuilt/chipone_tddi.ko` (GPL): driver de touch, autor Miao
+  Defang, extraído do firmware da Motorola.
+- **Motorola**, firmware `VVTAS35.51-158-2` (proprietário): origem do
+  `prebuilt/dtb.img` e referência do fstab e do init.
+- **TheMuppets**, vendor trees `lamu` e `mt6768-common` (proprietário): firmware
+  de touch, não incluído neste repositório.

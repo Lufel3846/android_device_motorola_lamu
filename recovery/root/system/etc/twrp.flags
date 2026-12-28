@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 The OrangeFox lamu device tree contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# TWRP v1-format extra partition flags for the Motorola Moto G15 (lamu).
+# The base mount table is recovery/root/system/etc/recovery.fstab.
+#
+# mount point        fstype  device                              flags
+
+# Boot chain
+/boot                emmc    /dev/block/by-name/boot             flags=display="Boot";backup=1;flashimg=1;slotselect
+/init_boot           emmc    /dev/block/by-name/init_boot        flags=display="Init Boot";backup=1;flashimg=1;slotselect
+/vendor_boot         emmc    /dev/block/by-name/vendor_boot      flags=display="Vendor Boot";backup=1;flashimg=1;slotselect
+/dtbo                emmc    /dev/block/by-name/dtbo             flags=display="DTBO";backup=1;flashimg=1;slotselect
+
+# Verified boot
+/vbmeta              emmc    /dev/block/by-name/vbmeta           flags=display="VBMeta";backup=1;flashimg=1;slotselect
+/vbmeta_system       emmc    /dev/block/by-name/vbmeta_system    flags=display="VBMeta System";backup=1;flashimg=1;slotselect
+/vbmeta_vendor       emmc    /dev/block/by-name/vbmeta_vendor    flags=display="VBMeta Vendor";backup=1;flashimg=1;slotselect
+
+# Dynamic super partition
+# /super is intentionally NOT declared here: Setup_Super_Partition()
+# (partitionmanager.cpp) creates it automatically with Can_Flash_Img and
+# Can_Be_Backed_Up. A manual entry would win Find_Partition_By_Path and lose
+# backup=1 (Add_Partition does not deduplicate).
+
+# Metadata and misc
+/metadata            f2fs    /dev/block/by-name/metadata         flags=display="Metadata";backup=1
+/misc                emmc    /dev/block/by-name/misc             flags=display="Misc";backup=1
+
+# Sensitive calibration / identity partitions.
+#
+# nvdata/nvcfg/protect_f/protect_s use fstype emmc (raw image entries, like the
+# fox_16.0 reference trees) so TWRP can dd-back them but never mount or format
+# them. nvram is not a slotted partition: nvram_a/nvram_b do not exist, so
+# slotselect is deliberately absent.
+/persist_image       emmc    /dev/block/by-name/persist          flags=display="Persist (Image)";backup=1;flashimg=1
+/nvram               emmc    /dev/block/by-name/nvram            flags=display="NVRAM (IMEI)";backup=1
+/nvdata              emmc    /dev/block/by-name/nvdata           flags=display="NVDATA";backup=1
+/nvcfg               emmc    /dev/block/by-name/nvcfg            flags=display="NVCFG";backup=1
+/protect_f           emmc    /dev/block/by-name/protect1         flags=display="Protect_F";backup=1
+/protect_s           emmc    /dev/block/by-name/protect2         flags=display="Protect_S";backup=1
+/frp                 emmc    /dev/block/by-name/frp              flags=display="FRP";backup=1
+
+# Removable storage
+#
+# The stock fstab's /devices/... voldmanaged lines were removed from
+# recovery.fstab: the fox_16.0 parser turns them into duplicate /auto0//auto1
+# storage entries alongside the ones below. Keep exactly one entry per storage
+# path (pattern used by the fox_16.0 reference trees).
+/external_sd         vfat    /dev/block/mmcblk1p1                /dev/block/mmcblk1  flags=display="MicroSD";storage;wipeingui;removable
+/usbstorage          vfat    /dev/block/sda1                     /dev/block/sda      flags=display="USB Storage";storage;wipeingui;removable

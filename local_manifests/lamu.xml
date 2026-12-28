@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 The OrangeFox lamu device tree contributors
+  SPDX-License-Identifier: Apache-2.0
+
+  Place this file in .repo/local_manifests/lamu.xml inside the OrangeFox
+  fox_16.0 checkout. It pins the proprietary vendor trees used by this device
+  tree. The new device tree itself is not published yet; clone/copy
+  android_device_motorola_lamu-orangefox to device/motorola/lamu.
+-->
+<manifest>
+  <!-- TheMuppets blobs: lamu + mt6768-common, branch lineage-24.0.
+       These are the revisions inspected on 2026-11-30. Radio LFS images are
+       not required for recovery; do not run git lfs pull for radio/*.img. -->
+  <project path="vendor/motorola/lamu"
+           name="TheMuppets/proprietary_vendor_motorola_lamu"
+           remote="github"
+           revision="6ff54739b601bd8de21281d1dd7a1f8c706e141e" />
+
+  <project path="vendor/motorola/mt6768-common"
+           name="TheMuppets/proprietary_vendor_motorola_mt6768-common"
+           remote="github"
+           revision="19f5d79098cccb3573f79a4451a59a346e0814d5" />
+
+  <!-- Device tree placeholder. Uncomment and replace the name/revision after
+       publishing the repository, or copy the local checkout manually. -->
+  <!--
+  <project path="device/motorola/lamu"
+           name="YOUR_GITHUB_USER/android_device_motorola_lamu-orangefox"
+           remote="github"
+           revision="main" />
+  -->
+
+  <!-- Optional dependencies. They are not required for the first
+       recovery build if boot/health HAL and crypto are deferred. -->
+  <!--
+  <project path="hardware/mediatek"
+           name="LineageOS/android_hardware_mediatek"
+           remote="github"
+           revision="lineage-23.2" />
+  <project path="device/mediatek/sepolicy_vndr"
+           name="LineageOS/android_device_mediatek_sepolicy_vndr"
+           remote="github"
+           revision="lineage-23.2" />
+  -->
+</manifest>

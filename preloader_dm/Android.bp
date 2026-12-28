@@ -1,0 +1,16 @@
+//
+// SPDX-FileCopyrightText: 2024 The LineageOS Project
+// SPDX-FileCopyrightText: 2026 The OrangeFox lamu device tree contributors
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "lamu_preloader_dm",
+    srcs: ["lamu_preloader_dm.cpp"],
+    recovery: true,
+    static_libs: ["libfs_mgr"],
+    shared_libs: [
+        "libbase",
+        "liblog",
+    ],
+}

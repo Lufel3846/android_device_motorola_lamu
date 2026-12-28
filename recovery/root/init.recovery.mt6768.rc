@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 The OrangeFox lamu device tree contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Minimal recovery init for the MT6768 lamu USB controller.
+# Derived from the stock VVTAS35.51-158-2 init.recovery.mt6768.rc and the
+# LineageOS mt6768-common recovery init. The stock file uses aio_compat=0;
+# the LineageOS file uses 1. Keep 0 for the first bring-up and test 1 if ADB
+# does not enumerate.
+#
+
+on init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller "musb-hdrc"
+    setprop sys.usb.ffs.aio_compat 0
+
+# Start the AIDL boot control HAL explicitly.
+#
+# Its service definition (installed by
+# android.hardware.boot-service.default_recovery at
+# /system/etc/init/android.hardware.boot-service.default_recovery.rc) declares
+# "class early_hal", and the recovery init.rc only runs "class_start default"
+# and "class_start hal", so early_hal is never started automatically. Starting
+# the service by name gives update_engine_sideload and TWRP's BootControlClient
+# a working android.hardware.boot.IBootControl/default.
+on boot
+    # A/B preloader nodes for update_engine_sideload.
+    #
+    # Every A/B OTA for this device carries a `preloader_raw` image, which is not
+    # a GPT partition: it lives in the eMMC boot regions, AFTER a 0x800-byte
+    # EMMC_BOOT header. Never symlink preloader_raw_a/b straight to
+    # mmcblk0boot0/boot1: the OTA would overwrite that header. The service maps
+    # each region with the 0x800 offset and refuses unknown headers.
+    wait /dev/block/mmcblk0boot0
+    wait /dev/block/mmcblk0boot1
+    start lamu_preloader_dm
+
+    start vendor.boot-default
+
+# The stock recovery starts adbd here. TWRP also starts adbd through its own
+# init.rc; this trigger is kept for parity with the stock recovery.
+on fs && property:ro.debuggable=0
+    write /sys/class/udc/musb-hdrc/device/cmode 2
+    start adbd
+
+service lamu_preloader_dm /system/bin/lamu_preloader_dm
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    oneshot
+    disabled
+
+# Touch driver embedded in the ramdisk. TWRP's module loader goes through
+# libmodprobe, which rejects modules absent from /lib/modules/modules.dep, and
+# that file comes from the stock platform fragment, without chipone_tddi. Init's
+# insmod does not need it; the driver's dependencies are already loaded by
+# first-stage init. TWRP then sees the module in /proc/modules and skips it.
+on post-fs
+    insmod /lib/modules/chipone_tddi.ko

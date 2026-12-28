@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The OrangeFox lamu device tree contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# USB configuration for OrangeFox on lamu (MT6768, musb-hdrc).
+#
+# TWRP/OrangeFox's built-in init.rc provides the ConfigFS gadget rules under
+# /config/usb_gadget/g1 (idVendor 0x18D1 by default, idProduct 0xD001 for adb).
+# Those triggers only fire once sys.usb.config is set; the built-in
+# init.recovery.usb.rc in bootable/recovery is empty and this device tree must
+# provide the initial value. Without it the UDC is never bound and the host
+# sees no ADB device at all.
+#
+# sys.usb.controller and sys.usb.configfs are set in
+# init.recovery.mt6768.rc (on init, before on fs).
+#
+# aio_compat: stock VVTAS35.51-158-2 uses 0; LineageOS uses 1. Kept at 0.
+# If adbd starts but enumeration fails, try changing it to 1.
+#
+# NOTE: do NOT force sys.usb.config=adb on property:sys.usb.config=none.
+# TWRP stops adbd and transitions through "none" when entering sideload; an
+# unconditional reset to adb races with that transition and breaks sideload.
+
+on boot
+    setprop sys.usb.configfs 1
+    setprop sys.usb.config adb
